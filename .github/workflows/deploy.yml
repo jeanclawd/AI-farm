@@ -30,7 +30,7 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_BASE_PATH: /AI-office/
+          VITE_BASE_PATH: /AI-farm/
 
       - uses: actions/upload-pages-artifact@v3
         with:
