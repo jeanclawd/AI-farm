@@ -43,12 +43,53 @@ export const TILE_COLORS: Record<number, number> = {
   [TILE.TREE]:         0x2d5a1e,
 };
 
-/** Crop definitions */
+/**
+ * Crop definitions.
+ *
+ * `name` / `seedCost` / `harvestValue` / `growthTicks` / `color` are the fields
+ * the rendered Phaser game reads; they are unchanged. The remaining fields are
+ * additive and are consumed only by the headless arena (`src/arena/**`).
+ *
+ * The economic point of the extra fields is *orthogonal differentiation*: no
+ * crop strictly dominates another. Corn pays the most per farmhand-action (the
+ * scarce resource early) but is slow, fragile in storms and strips the soil;
+ * wheat pays least per action but is fast, storm-hardy and barely depletes.
+ * Which one is correct therefore depends on the climate you drew, on how much
+ * labour capital you have bought, and on where the market price sits.
+ */
 export const CROPS = {
-  tomato:  { name: 'Tomato',  seedCost: 10, harvestValue: 35, growthTicks: 5, color: 0xe74c3c },
-  carrot:  { name: 'Carrot',  seedCost: 5,  harvestValue: 15, growthTicks: 3, color: 0xe67e22 },
-  corn:    { name: 'Corn',    seedCost: 15, harvestValue: 50, growthTicks: 7, color: 0xf1c40f },
-  wheat:   { name: 'Wheat',   seedCost: 3,  harvestValue: 10, growthTicks: 4, color: 0xd4ac6e },
+  tomato:  {
+    name: 'Tomato',  seedCost: 11, harvestValue: 35, growthTicks: 5, color: 0xe74c3c,
+    /** Units produced per harvest at full soil fertility. */
+    baseYield: 1,
+    /** 0 = destroyed by every storm, 1 = immune. */
+    hardiness: 0.5,
+    /** Fertility removed from the tile per harvest. */
+    depletion: 0.12,
+    /** 1 = stalls completely in an unwatered drought, 0 = unaffected. */
+    waterNeed: 0.8,
+  },
+  carrot:  {
+    name: 'Carrot',  seedCost: 9,  harvestValue: 15, growthTicks: 3, color: 0xe67e22,
+    baseYield: 2,
+    hardiness: 0.75,
+    depletion: 0.07,
+    waterNeed: 0.5,
+  },
+  corn:    {
+    name: 'Corn',    seedCost: 16, harvestValue: 50, growthTicks: 7, color: 0xf1c40f,
+    baseYield: 1,
+    hardiness: 0.3,
+    depletion: 0.2,
+    waterNeed: 1.0,
+  },
+  wheat:   {
+    name: 'Wheat',   seedCost: 9,  harvestValue: 10, growthTicks: 4, color: 0xd4ac6e,
+    baseYield: 3,
+    hardiness: 0.9,
+    depletion: 0.04,
+    waterNeed: 0.3,
+  },
 } as const;
 
 export type CropType = keyof typeof CROPS;
