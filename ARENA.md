@@ -24,6 +24,9 @@ python3 arena/predict.py               # TabICL FaaS on the resulting dataset
 > - [`docs/ARENA-V2-RESULTS.md`](docs/ARENA-V2-RESULTS.md) — before/after win-rate
 >   matrices, the horizon and climate reversals, the new TabICL numbers, and an honest
 >   list of what is still shallow.
+> - [`CHANGELOG.md`](CHANGELOG.md) — everything that changed between v1 and v2 in one
+>   place: mechanics added, policies added, results, the three things that broke during
+>   implementation, and the limitations carried forward on purpose.
 
 ---
 
