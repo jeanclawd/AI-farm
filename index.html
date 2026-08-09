@@ -3,20 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
   <title>AI Retro Farm</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: #0d0b12;
+      /* Warm ground-light at the bottom, cool sky at the top: the page frames
+         the canvas instead of sitting behind it as a flat slab. */
+      background-image:
+        radial-gradient(120% 80% at 50% 110%, #3a2a1e 0%, rgba(58,42,30,0) 60%),
+        radial-gradient(100% 70% at 50% -10%, #232a44 0%, rgba(35,42,68,0) 65%);
+      background-attachment: fixed;
+    }
     body {
-      background: #1a1a2e;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     canvas {
       image-rendering: pixelated;
       image-rendering: crisp-edges;
+      /* A hard, slightly warm rim reads as a cabinet bezel around the frame. */
+      box-shadow:
+        0 0 0 2px #1b1520,
+        0 0 0 4px #2b2131,
+        0 18px 60px rgba(0, 0, 0, 0.75),
+        0 0 90px rgba(255, 176, 96, 0.06);
     }
   </style>
 </head>
