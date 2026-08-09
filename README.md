@@ -56,7 +56,31 @@ The AI loop every tick:
 npm install
 npm run dev        # dev server at localhost:5173
 npm run build      # production build
+npm run arena      # headless benchmark — see ARENA.md
 ```
+
+## Arena 🏆
+
+The farm also runs **headless and seeded** as an agent benchmark. Policies (and
+optionally a real LLM agent) run the economy for N ticks and are ranked on net worth:
+
+```bash
+npm run arena -- --ticks 120 --seeds 0-59
+
+#  policy            mean_net_worth     sd   min   max  mean_gold  harvests  wins  invalid
+-  ----------------  --------------  -----  ----  ----  ---------  --------  ----  -------
+1  greedy                    3494.0  175.4  3131  3914     2926.3      93.0    60      534
+2  random                    1798.3  119.1  1416  2093       48.3      34.6     0    22428
+3  plant-and-wait            1314.8   28.4  1246  1401     1043.3     136.9     0      869
+4  legacy-heuristic           916.4   34.8   805   940      916.4      34.3     0        0
+```
+
+Every run emits a tabular episode log (one row per tick), which makes the arena a
+tabular-ML dataset: from the **first 20 of 120 ticks**, predict the winner and the
+final net worth. `arena/predict.py` does it with [TabICL](https://api.tabicl.org)
+(R² 0.987, MAE 72 g against an 819 g spread), with a scikit-learn fallback.
+
+→ **[ARENA.md](./ARENA.md)** — how to run it, what the numbers mean, log schema.
 
 ## Crops
 
@@ -75,6 +99,7 @@ npm run build      # production build
 
 ## Docs
 
+- [ARENA.md](./ARENA.md) — headless benchmark arena + tabular episode logs
 - [RETRO_FARM_SPEC.md](./RETRO_FARM_SPEC.md) — full technical spec
 - [AUTONOMOUS_OFFICE.md](./AUTONOMOUS_OFFICE.md) — the blueprint this was built from
 
