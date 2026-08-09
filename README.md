@@ -70,20 +70,36 @@ The farm also runs **headless and seeded** as an agent benchmark. Policies (and
 optionally a real LLM agent) run the economy for N ticks and are ranked on net worth:
 
 ```bash
-npm run arena -- --ticks 120 --seeds 0-59
+npm run arena -- --seeds 0-99 --shared    # the headline mode: one shared market
 
-#  policy            mean_net_worth     sd   min   max  mean_gold  harvests  wins  invalid
--  ----------------  --------------  -----  ----  ----  ---------  --------  ----  -------
-1  greedy                    3494.0  175.4  3131  3914     2926.3      93.0    60      534
-2  random                    1798.3  119.1  1416  2093       48.3      34.6     0    22428
-3  plant-and-wait            1314.8   28.4  1246  1401     1043.3     136.9     0      869
-4  legacy-heuristic           916.4   34.8   805   940      916.4      34.3     0        0
+#  policy       win%    #  policy            win%
+-  ----------   ----    -  ----------------  ----
+1  agronomist    44%    5  plant-and-wait      ~0%
+2  greedy        33%    6  market-timer         0%
+3  investor      22%    7  random              ~0%
+4  lean          ~1%    8  legacy-heuristic    ~0%
 ```
+
+**The first version of this benchmark was broken, and the fix is the interesting
+part.** `greedy` used to win **60 seeds out of 60** — not because it was clever, but
+because the economy satisfied the Rado–Edmonds conditions, which make greedy
+*provably* optimal. The economy was rebuilt around endogenous prices, capital with
+delayed payoff, per-seed climate regimes and soil depletion. No policy now clears
+50%, and the ranking **rotates completely with the horizon**:
+
+| Pair | 40 ticks | 120 | 240 |
+|---|---|---|---|
+| `greedy` vs `investor` | 85% | 68% | 12% |
+| `agronomist` vs `greedy` | 7% | 60% | 75% |
+| `investor` vs `agronomist` | 86% | 36% | 96% |
 
 Every run emits a tabular episode log (one row per tick), which makes the arena a
 tabular-ML dataset: from the **first 20 of 120 ticks**, predict the winner and the
-final net worth. `arena/predict.py` does it with [TabICL](https://api.tabicl.org)
-(R² 0.987, MAE 72 g against an 819 g spread), with a scikit-learn fallback.
+final net worth. `arena/predict.py` does it with [TabICL](https://api.tabicl.org),
+with a scikit-learn fallback. Winner accuracy fell from a degenerate **1.000 to
+0.865** against a 0.875 majority baseline — the *drop* is the result, because the old
+label was a deterministic function of the policy. Regression stays learnable at
+R² 0.65–0.78.
 
 → **[ARENA.md](./ARENA.md)** — how to run it, what the numbers mean, log schema.
 
@@ -123,8 +139,16 @@ with Playwright and prints frame stats plus any console errors.
 
 ## Docs
 
+- [CHANGELOG.md](./CHANGELOG.md) — **start here for what's new**: every change across the
+  economy redesign and the visual overhaul, in one place
 - [ASSETS.md](./ASSETS.md) — asset provenance (spoiler: it's all code)
 - [ARENA.md](./ARENA.md) — headless benchmark arena + tabular episode logs
+- [docs/DESIGN-RESEARCH.md](./docs/DESIGN-RESEARCH.md) — why greedy dominated the first
+  arena (the sim was accidentally a matroid), what the game-design literature says to do
+  about it, and a ranked shortlist of mechanics. Ends with a list of citations that
+  *could not be verified* and shouldn't be quoted without checking.
+- [docs/ARENA-V2-RESULTS.md](./docs/ARENA-V2-RESULTS.md) — before/after win-rate matrices,
+  the horizon and climate reversals, new TabICL numbers, and what's still shallow
 - [RETRO_FARM_SPEC.md](./RETRO_FARM_SPEC.md) — full technical spec
 - [AUTONOMOUS_OFFICE.md](./AUTONOMOUS_OFFICE.md) — the blueprint this was built from
 

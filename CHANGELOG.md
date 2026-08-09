@@ -6,6 +6,83 @@ second copy of the farming rules.
 
 ---
 
+## [Visuals v2] — 2026-08-09 — the rendering overhaul
+
+**One-line summary:** the game was two brown rectangles on flat green with a debug-text
+HUD. It now has a coherent limited palette, autotiled terrain, a day/night cycle with
+directional shadows, four weather states and a carved-wood HUD — with **no asset files at
+all**, everything drawn from code at boot.
+
+### Art direction
+
+A **"warm harvest"** limited palette: two low-chroma terrain ramps (olive grass, umber
+soil/wood), one cool ramp for water, and saturated colour **rationed** to crops, agents and
+gold — so the only bright pixels in the frame are things the player wants. Ramps shift hue
+as they darken, which is what stops procedurally-drawn pixel art reading as arithmetic.
+
+### Added
+
+New `src/render/` module. All 26 textures are baked at boot in ~100–125 ms.
+
+- **`palette.ts`** — the single colour source for tiles, sprites, particles and HUD.
+- **`gfx.ts`** — seeded PRNG, stable per-cell hash, pixel primitives, 4×4 Bayer dither.
+- **`terrain.ts`** — a 96-frame tileset with **4-bit-mask autotiling** for path, tilled
+  soil, watered soil, water and fencing. Plots get dithered, edge-aware borders instead of
+  hard rectangles. (The old fence tile painted a full brown square — that is why both plots
+  read as solid slabs in the before shot.)
+- **`sprites.ts`** — trees, rock, scarecrow, sign and barn as oversized sprites that break
+  the grid; 4 crops × 3 growth stages with distinct silhouettes; 8-frame farmer sheets.
+- **`atmosphere.ts`** — ambient keyframes via one MULTIPLY and one ADD quad, golden-hour sun
+  shafts, lantern glows and fireflies after dark, and four weather states with rain,
+  splashes, lightning and shake.
+- **`ui.ts` / `font.ts`** — a 5×7 bitmap font authored in-repo, carved-wood nine-slice
+  panels, a 12-icon sheet, a time-of-day dial and a seed rack. Gold counts up rather than
+  snapping.
+- **URL overrides** `?time=&weather=&daylen=` for repeatable captures, plus
+  `tools/shot.mjs` to grab a frame with Playwright and print frame stats and console errors.
+
+### Changed
+
+- `WorldScene` keeps its three logical tilemap layers with **identical tile indices** —
+  still the source of truth for `serializeState()` and `AIManagerScene` — then hides them
+  and mirrors them through visual layers. The AI loop and the arena reducer observe exactly
+  what they did before.
+- Crops became sprites, so they sway on one shared wind scalar, pop on growth and burst on
+  harvest.
+- Scaling switched to `Scale.NONE` with integer zoom, eliminating half-pixel shimmer.
+
+### Performance
+
+Profiled by hiding layers. The atmosphere quads originally cost **~16 of 20 fps** — pure
+fill rate — so the MULTIPLY/ADD/shaft quads are now hidden whenever their alpha would be
+negligible; at noon in clear weather they cost nothing. Rain was silently reaching ~400 live
+sprites and is capped at 190 with a shortened lifespan. Crop sway is one shared sine in a
+loop: no per-crop tweens, no per-frame allocation.
+
+Measured 17–21 fps for the full scene, **but under headless Chromium on SwiftShader** —
+software rasterisation. Treat that as a worst case, not a real-GPU number. Heap stayed flat
+at 20–23 MB over a 60-second soak with no console errors or warnings.
+
+### Asset provenance
+
+**Zero third-party assets.** Nothing fetched, nothing to licence; the only runtime
+dependency remains Phaser 3 (MIT). See [`ASSETS.md`](ASSETS.md), which also states the rule
+for anything added later.
+
+### Known limitations
+
+1. **The barn is cramped** — a three-tile left margin forces it down to 46×38, so it reads
+   small. Wants a wider map, which is level design rather than rendering.
+2. **Agent name labels collide** when two farmhands stand on adjacent tiles. Staggering them
+   vertically helps but does not solve it.
+3. **Water has no animation** — ripples are baked into the tile.
+4. **The two plots are still symmetric rectangles** framed by a path that reads slightly
+   maze-like.
+5. Mid-game the beds can revert to looking like bars, because the AI tills one-tile strips.
+   That is policy behaviour, not rendering.
+
+---
+
 ## [Arena v2] — 2026-08-09 — the depth redesign
 
 **One-line summary:** v1's benchmark was greedy-solvable by construction, so it could not
