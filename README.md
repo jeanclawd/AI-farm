@@ -38,11 +38,16 @@ Click any tile to interact. The nearest idle agent will walk over.
 Three parallel Phaser scenes:
 
 ```
-BootScene       → procedurally generates all textures (no image files)
-WorldScene      → tilemap, agents, farming mechanics, serialized state
-UIScene         → HUD overlay (gold, day counter, AI activity log)
+BootScene       → bakes every texture from code (see src/render/, no image files)
+WorldScene      → tilemap, agents, farming mechanics, lighting, weather, serialized state
+UIScene         → HUD overlay (gold, day/time dial, weather, seed rack, AI activity log)
 AIManagerScene  → headless AI loop: observe → generate → inject
 ```
+
+`WorldScene` keeps three *logical* tilemap layers whose tile indices are the
+game's source of truth (and what `serializeState()` hands to the AI), and draws
+them through three separate *visual* layers that autotile and shade the same
+data. Rendering can therefore be reworked without touching game state.
 
 The AI loop every tick:
 1. **Serialize** full game state to JSON
@@ -97,8 +102,28 @@ final net worth. `arena/predict.py` does it with [TabICL](https://api.tabicl.org
 - TypeScript + Vite — build tooling
 - GitHub Actions + Pages — CI/CD
 
+## Look and feel
+
+All art is generated procedurally at boot — no image, font or audio files ship
+with this repo. See [ASSETS.md](./ASSETS.md) for what generates what and why.
+
+The world runs a day/night cycle with directional shadows, lantern glows after
+dark, and four weather states (clear, rain, dry spell, storm) that tint the
+scene and drive particles. For screenshots and for eyeballing a particular hour,
+the sky can be pinned from the URL:
+
+```
+?time=0.79        # 0 = midnight, 0.5 = noon
+&weather=storm    # sunny | rain | drought | storm
+&daylen=9000      # seconds of real time per in-game day
+```
+
+`node tools/shot.mjs out.png 4000 '?time=0.79&weather=storm'` captures a frame
+with Playwright and prints frame stats plus any console errors.
+
 ## Docs
 
+- [ASSETS.md](./ASSETS.md) — asset provenance (spoiler: it's all code)
 - [ARENA.md](./ARENA.md) — headless benchmark arena + tabular episode logs
 - [RETRO_FARM_SPEC.md](./RETRO_FARM_SPEC.md) — full technical spec
 - [AUTONOMOUS_OFFICE.md](./AUTONOMOUS_OFFICE.md) — the blueprint this was built from
