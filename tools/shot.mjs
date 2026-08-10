@@ -13,7 +13,8 @@ import { chromium } from 'playwright';
 const out = process.argv[2] || 'shot.png';
 const waitMs = Number(process.argv[3] || 4000);
 const query = process.argv[4] || '';
-const base = process.env.SHOT_URL || 'http://127.0.0.1:5199/';
+// Must match vite's `base` (see vite.config.ts) or the dev server 404s.
+const base = process.env.SHOT_URL || 'http://127.0.0.1:5199/lab/';
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 960, height: 640 }, deviceScaleFactor: 1 });
